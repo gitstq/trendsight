@@ -12,6 +12,9 @@ Un explorador de tendencias de GitHub de código abierto, **listo para usar, cer
 ![Node version](https://img.shields.io/badge/node-%3E%3D16-brightgreen.svg)
 ![dependencies](https://img.shields.io/badge/dependencies-0-important.svg)
 ![PRs welcome](https://img.shields.io/badge/PRs-welcome-ff69b4.svg)
+![GitHub release](https://img.shields.io/github/v/release/gitstq/trendsight.svg?color=green)
+
+[🚀 **Descargar v1.0.0 ahora**](https://github.com/gitstq/trendsight/releases/latest)
 
 </div>
 
