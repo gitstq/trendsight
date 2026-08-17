@@ -1,0 +1,38 @@
+{
+  "name": "trendsight",
+  "version": "1.0.0",
+  "description": "🔭 开源 GitHub 趋势项目情报看板 | Open-source GitHub Trending Intelligence Dashboard — 零依赖、本地优先、隐私安全",
+  "keywords": [
+    "github",
+    "trending",
+    "dashboard",
+    "explorer",
+    "developer-tools",
+    "zero-dependency"
+  ],
+  "license": "MIT",
+  "author": "gitstq",
+  "main": "server.js",
+  "bin": {
+    "trendsight": "./server.js"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node scripts/selftest.js"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "files": [
+    "server.js",
+    "public",
+    "scripts",
+    "Dockerfile",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gitstq/trendsight"
+  }
+}
