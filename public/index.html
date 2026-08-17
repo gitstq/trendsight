@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TrendSight — 开源 GitHub 趋势项目情报看板：每日/每周/每月的宝藏仓库热榜，本地优先、隐私安全、零依赖。" />
+  <meta name="theme-color" content="#0b0e14" />
+  <title>TrendSight · GitHub 趋势情报看板</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%AD%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css?v=1.0.0" />
+</head>
+<body>
+  <!-- 品牌页眉 -->
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="TrendSight 首页">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#0f151e" stroke="#2c3a4a" stroke-width="1"/>
+        <path d="M8 21V11l4 5 4-6 4 8 4-6v9" fill="none" stroke="#3fb950" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="8" cy="21" r="1.4" fill="#3fb950"/>
+      </svg>
+      <span class="brand-name">Trend<em>Sight</em></span>
+    </a>
+    <nav class="topnav" aria-label="主导航">
+      <a class="nav-chip is-active" href="#" data-view="trending">📈 热榜</a>
+      <a class="nav-chip" href="#" data-view="favorites">⭐ 收藏 <span class="fav-count" id="favCount">0</span></a>
+      <a class="nav-chip ghost" href="https://github.com" target="_blank" rel="noreferrer">GitHub ↗</a>
+    </nav>
+    <button class="icon-btn" id="refreshBtn" title="刷新数据" aria-label="刷新数据">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </header>
+
+  <!-- 海报式首屏 -->
+  <section class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">OPEN-SOURCE · GITHUB INTELLIGENCE</p>
+      <h1 class="hero-title">每天，为你<b>打捞</b> GitHub 上发光的项目。</h1>
+      <p class="hero-sub">TrendSight 聚合 GitHub Search API，实时呈现<b>每日 / 每周 / 每月</b>的高成长开源仓库。本地优先、隐私安全、零依赖，打开即用。</p>
+
+      <!-- 查询控制条 -->
+      <div class="controlbar">
+        <div class="segmented" role="tablist" aria-label="时间范围">
+          <button class="seg-btn" data-since="daily">今日</button>
+          <button class="seg-btn is-active" data-since="weekly">本周</button>
+          <button class="seg-btn" data-since="monthly">本月</button>
+        </div>
+
+        <div class="field">
+          <label for="langSelect" class="visually-hidden">语言</label>
+          <select id="langSelect" aria-label="按语言筛选">
+            <option value="">🌐 全部语言</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="sortSelect" class="visually-hidden">排序方式</label>
+          <select id="sortSelect" aria-label="排序方式">
+            <option value="stars">排序 · 星标数</option>
+            <option value="forks">排序 · Fork 数</option>
+            <option value="pushed">排序 · 最近更新</option>
+          </select>
+        </div>
+
+        <span class="freshness" id="freshness">自上次读取 · --</span>
+      </div>
+    </div>
+    <div class="hero-signal" aria-hidden="true">
+      <span class="sig-dot"></span><span class="sig-line"></span><span class="sig-dot"></span><span class="sig-line"></span><span class="sig-dot"></span>
+    </div>
+  </section>
+
+  <!-- 热榜主区 -->
+  <main id="trendingView" class="main">
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">🔥 榜单</h2>
+        <p class="panel-sub" id="listSummary">正在定位视野…</p>
+      </div>
+      <div class="lang-strip" id="langStrip" aria-label="热门语言快速筛选"></div>
+
+      <div id="listStatus" class="list-status" aria-live="polite"></div>
+      <ol id="repoList" class="repo-list" aria-live="polite"></ol>
+    </section>
+  </main>
+
+  <!-- 收藏视图 -->
+  <main id="favoritesView" class="main is-hidden">
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">⭐ 我的收藏</h2>
+        <p class="panel-sub">保存在本地浏览器，不采集、不上传。</p>
+      </div>
+      <div id="favoriteStatus" class="list-status"></div>
+      <ol id="favoriteList" class="repo-list"></ol>
+    </section>
+  </main>
+
+  <!-- 仓库详情抽屉 -->
+  <div class="drawer-mask" id="drawerMask" hidden></div>
+  <aside class="drawer" id="drawer" hidden aria-hidden="true">
+    <div class="drawer-head">
+      <h3 class="drawer-title" id="drawerTitle">仓库详情</h3>
+      <button class="icon-btn" id="drawerClose" aria-label="关闭详情">✕</button>
+    </div>
+    <div class="drawer-body" id="drawerBody">
+      <div class="list-status">加载中…</div>
+    </div>
+  </aside>
+
+  <!-- 提示 toast -->
+  <div class="toast" id="toast" hidden></div>
+
+  <footer class="foot">
+    <p>TrendSight · MIT License · 本站非 GitHub 官方服务，数据来自公开 API · <span id="footMode"></span></p>
+  </footer>
+
+  <script src="app.js?v=1.0.0"></script>
+</body>
+</html>
